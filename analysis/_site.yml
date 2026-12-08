@@ -1,5 +1,5 @@
 name: "zajecia"
-output_dir: ../workflow/docs
+output_dir: ../docs
 navbar:
   title: "zajecia"
   left:
