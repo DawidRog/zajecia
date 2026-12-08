@@ -13,6 +13,10 @@ navbar:
     href: cos2.html
   - text: cv
     href: cv.html
+  - text: pingwiny
+    href: pingwiny.html
+  - text: prezentacja
+    href: prezentacja.html    
 output:
   workflowr::wflow_html:
     toc: yes
