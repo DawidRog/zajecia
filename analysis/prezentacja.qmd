@@ -1,0 +1,357 @@
+---
+title: "Przestępczość w Stanach Zjednoczonych"
+subtitle: "Analiza danych statystycznych z 1973 roku"
+author: "Dawid R"
+date: today
+bibliography: references.bib
+
+format:
+  revealjs:
+    theme: simple
+    slide-number: true
+    transition: fade
+    center: false
+    width: 1280
+    height: 720
+    smaller: true
+---
+
+```{r}
+#| include: false
+
+library(tidyverse)
+library(kableExtra)
+library(plotly)
+library(knitr)
+
+data("USArrests")
+
+dane <- USArrests %>%
+  rownames_to_column(var = "Stan") %>%
+  rename(
+    Zabojstwa = Murder,
+    Napasci = Assault,
+    Gwalt = Rape,
+    Ludnosc_miejska = UrbanPop
+  )
+```
+
+# Przestępczość w USA
+
+**Analiza danych statystycznych z 1973 roku**
+
+- 50 stanów USA
+- 4 zmienne statystyczne
+- Porównanie poziomu przestępczości
+- Analiza udziału ludności miejskiej
+
+# Wprowadzenie
+
+Stany Zjednoczone składają się z wielu stanów, które różnią się pod względem liczby ludności i poziomu przestępczości.
+
+W prezentacji przeanalizujemy dane dotyczące:
+
+- zabójstw,
+- napaści,
+- gwałtów,
+- udziału ludności mieszkającej w miastach.
+
+Celem jest porównanie poszczególnych stanów i znalezienie ciekawych zależności.
+
+# O danych
+
+Wykorzystujemy zbiór danych `USArrests`, dostępny bezpośrednio w R.
+
+- Dane pochodzą z 1973 roku.
+- Zawierają informacje o 50 stanach USA.
+- Obejmują cztery zmienne.
+- Wskaźniki przestępczości przedstawiają liczbę aresztowań na 100 000 mieszkańców.
+
+::: {.callout-note title="Informacje o zbiorze"}
+Liczba obserwacji: **`r nrow(dane)`**
+
+Liczba zmiennych: **`r ncol(dane) - 1`**
+:::
+
+# Opis zmiennych
+
+W zbiorze znajdują się następujące informacje:
+
+- **Zabójstwa** – wskaźnik aresztowań za zabójstwa.
+- **Napaści** – wskaźnik aresztowań za napaści.
+- **Gwałty** – wskaźnik aresztowań za gwałty.
+- **Ludność miejska** – procent mieszkańców żyjących w miastach.
+
+# Pierwsze obserwacje
+
+Poniższa tabela przedstawia dane dla pierwszych 10 stanów USA.
+
+```{r}
+#| echo: false
+
+dane %>%
+  head(10) %>%
+  kbl(
+    caption = "Dane dotyczące przestępczości w wybranych stanach USA",
+    col.names = c(
+      "Stan",
+      "Zabójstwa",
+      "Napaści",
+      "Gwałty",
+      "Ludność miejska (%)"
+    ),
+    digits = 1
+  ) %>%
+  kable_classic(
+    full_width = FALSE,
+    html_font = "Arial"
+  )
+```
+
+# Statystyki opisowe
+
+Statystyki opisowe pozwalają poznać podstawowe informacje o analizowanych danych.
+
+```{r}
+#| echo: false
+
+statystyki <- dane %>%
+  select(-Stan) %>%
+  summarise(
+    Srednia_zabojstwa = mean(Zabojstwa),
+    Srednia_napasc = mean(Napasci),
+    Srednia_gwalt = mean(Gwalt),
+    Srednia_ludnosc = mean(Ludnosc_miejska)
+  )
+
+statystyki %>%
+  pivot_longer(
+    cols = everything(),
+    names_to = "Zmienna",
+    values_to = "Srednia"
+  ) %>%
+  mutate(
+    Zmienna = c(
+      "Zabójstwa",
+      "Napaści",
+      "Gwałty",
+      "Ludność miejska (%)"
+    )
+  ) %>%
+  kbl(
+    caption = "Średnie wartości analizowanych zmiennych",
+    col.names = c("Zmienna", "Średnia"),
+    digits = 2
+  ) %>%
+  kable_classic(full_width = FALSE)
+```
+
+# Ranking – zabójstwa
+
+Poniżej przedstawiono 10 stanów z najwyższym wskaźnikiem aresztowań za zabójstwa.
+
+```{r}
+#| echo: false
+
+dane %>%
+  arrange(desc(Zabojstwa)) %>%
+  select(Stan, Zabojstwa) %>%
+  head(10) %>%
+  kbl(
+    caption = "10 stanów z najwyższym wskaźnikiem zabójstw",
+    col.names = c("Stan", "Wskaźnik zabójstw"),
+    digits = 1
+  ) %>%
+  kable_classic(full_width = FALSE)
+```
+
+# Ranking – napaści
+
+Poniżej przedstawiono 10 stanów z najwyższym wskaźnikiem aresztowań za napaści.
+
+```{r}
+#| echo: false
+
+dane %>%
+  arrange(desc(Napasci)) %>%
+  select(Stan, Napasci) %>%
+  head(10) %>%
+  kbl(
+    caption = "10 stanów z najwyższym wskaźnikiem napaści",
+    col.names = c("Stan", "Wskaźnik napaści"),
+    digits = 1
+  ) %>%
+  kable_classic(full_width = FALSE)
+```
+
+# Ranking – gwałty
+
+Poniżej przedstawiono 10 stanów z najwyższym wskaźnikiem aresztowań za gwałty.
+
+```{r}
+#| echo: false
+
+dane %>%
+  arrange(desc(Gwalt)) %>%
+  select(Stan, Gwalt) %>%
+  head(10) %>%
+  kbl(
+    caption = "10 stanów z najwyższym wskaźnikiem gwałtów",
+    col.names = c("Stan", "Wskaźnik gwałtów"),
+    digits = 1
+  ) %>%
+  kable_classic(full_width = FALSE)
+```
+
+# Porównanie zabójstw i napaści
+
+Wykres przedstawia zależność między wskaźnikiem zabójstw a wskaźnikiem napaści w poszczególnych stanach.
+
+```{r}
+#| echo: false
+#| fig-width: 9
+#| fig-height: 5
+
+ggplot(dane, aes(x = Zabojstwa, y = Napasci)) +
+  geom_point(color = "steelblue", size = 3) +
+  labs(
+    title = "Zabójstwa a napaści w USA",
+    x = "Wskaźnik zabójstw",
+    y = "Wskaźnik napaści"
+  ) +
+  theme_minimal(base_size = 14)
+```
+
+# Ludność miejska a napaści
+
+Wykres przedstawia zależność między udziałem ludności mieszkającej w miastach a wskaźnikiem napaści.
+
+```{r}
+#| echo: false
+#| fig-width: 9
+#| fig-height: 5
+
+ggplot(dane, aes(x = Ludnosc_miejska, y = Napasci)) +
+  geom_point(color = "darkorange", size = 3) +
+  labs(
+    title = "Ludność miejska a wskaźnik napaści",
+    x = "Ludność miejska (%)",
+    y = "Wskaźnik napaści"
+  ) +
+  theme_minimal(base_size = 14)
+```
+
+# Interaktywny wykres przestępczości
+
+Wykres pozwala sprawdzić zależność między zabójstwami a napaściami. Po najechaniu kursorem można odczytać wartości dla poszczególnych stanów.
+
+```{r}
+#| echo: false
+#| out-width: 100%
+
+plot_ly(
+  dane,
+  x = ~Zabojstwa,
+  y = ~Napasci,
+  text = ~Stan,
+  type = "scatter",
+  mode = "markers",
+  marker = list(
+    size = 10,
+    color = "steelblue"
+  )
+) %>%
+  layout(
+    xaxis = list(title = "Wskaźnik zabójstw"),
+    yaxis = list(title = "Wskaźnik napaści"),
+    title = "Zabójstwa a napaści w poszczególnych stanach"
+  )
+```
+
+# Porównanie wybranych stanów
+
+Porównajmy trzy stany: Kalifornię, Florydę i Nowy Jork.
+
+```{r}
+#| echo: false
+
+dane %>%
+  filter(Stan %in% c("California", "Florida", "New York")) %>%
+  select(
+    Stan,
+    Zabojstwa,
+    Napasci,
+    Gwalt,
+    Ludnosc_miejska
+  ) %>%
+  kbl(
+    caption = "Porównanie wybranych stanów USA",
+    col.names = c(
+      "Stan",
+      "Zabójstwa",
+      "Napaści",
+      "Gwałty",
+      "Ludność miejska (%)"
+    ),
+    digits = 1
+  ) %>%
+  kable_classic(full_width = FALSE)
+```
+
+
+# Stany Zjednoczone – kilka informacji
+
+::: columns
+
+::: column
+
+![Flaga Stanów Zjednoczonych](fig/usa.jpg){width=90%}
+
+:::
+
+::: column
+
+**Stany Zjednoczone**
+
+- Państwo położone w Ameryce Północnej.
+- Składa się z 50 stanów.
+- Stolicą jest Waszyngton.
+- W 1973 roku przeprowadzono analizę danych dotyczących aresztowań w poszczególnych stanach.
+
+:::
+:::
+
+
+# Wnioski
+
+::: columns
+
+::: column
+
+::: {.callout-note title="Informacja"}
+Dane przedstawiają różnice we wskaźnikach aresztowań pomiędzy poszczególnymi stanami USA.
+:::
+
+::: {.callout-tip title="Wskazówka"}
+Warto porównywać kilka zmiennych jednocześnie, aby lepiej poznać różnice między stanami.
+:::
+
+:::
+
+::: column
+
+::: {.callout-warning title="Uwaga"}
+Dane pochodzą z 1973 roku i nie przedstawiają obecnej sytuacji w Stanach Zjednoczonych.
+:::
+
+:::
+:::
+
+
+# Literatura
+
+Dane wykorzystane w prezentacji pochodzą ze zbioru `USArrests` dostępnego w pakiecie `datasets` języka R.
+
+Wykresy przygotowano z wykorzystaniem pakietu ggplot2 [@ggplot].
+
+Informacje o środowisku R pochodzą z dokumentacji [@rdata].

@@ -1,0 +1,184 @@
+
+---
+title: "Pingwiny – analiza danych"
+subtitle: "Poznajemy trzy gatunki pingwinów"
+author: "Dawid R"
+date: today
+bibliography: references.bib
+
+format:
+  revealjs:
+    theme: simple
+    slide-number: true
+    transition: fade
+    center: false
+    width: 1280
+    height: 720
+    margin: 0.08
+    smaller: true
+    embed-resources: true
+---
+
+```{r}
+#| include: false
+
+library(tidyverse)
+library(palmerpenguins)
+library(kableExtra)
+library(plotly)
+library(ggplot2)
+
+srednie <- penguins %>%
+  group_by(species) %>%
+  summarise(
+    Srednia_masa = mean(body_mass_g, na.rm = TRUE),
+    Srednia_dlugosc_dzioba = mean(bill_length_mm, na.rm = TRUE)
+  )
+```
+
+# O danych
+
+Zbiór danych `penguins` pochodzi z pakietu `palmerpenguins`.
+
+- Zawiera informacje o trzech gatunkach pingwinów.
+- Dane pochodzą z archipelagu Palmer na Antarktydzie.
+- Opisuje cechy fizyczne pingwinów.
+- Zawiera informacje o gatunku, wyspie i płci.
+
+::: {.callout-note title="Informacje o zbiorze"}
+Liczba obserwacji: **`r nrow(penguins)`**
+
+Liczba zmiennych: **`r ncol(penguins)`**
+:::
+
+Dane pochodzą z pakietu [@palmer].
+
+# Średnie wartości dla gatunków
+
+```{r}
+#| echo: false
+
+srednie %>%
+  kbl(
+    caption = "Średnia masa ciała i długość dzioba pingwinów",
+    digits = 2,
+    col.names = c(
+      "Gatunek",
+      "Średnia masa (g)",
+      "Średnia długość dzioba (mm)"
+    )
+  ) %>%
+  kable_classic(full_width = FALSE, html_font = "Arial")
+```
+
+# Masa ciała a długość płetwy
+
+```{r}
+#| echo: false
+#| fig-width: 9
+#| fig-height: 5
+
+ggplot(
+  penguins,
+  aes(
+    x = flipper_length_mm,
+    y = body_mass_g,
+    color = species
+  )
+) +
+  geom_point(size = 2.5, alpha = 0.8, na.rm = TRUE) +
+  labs(
+    title = "Masa ciała a długość płetwy",
+    x = "Długość płetwy (mm)",
+    y = "Masa ciała (g)",
+    color = "Gatunek"
+  ) +
+  theme_minimal(base_size = 16) +
+  theme(
+    plot.title = element_text(size = 20),
+    legend.position = "bottom"
+  )
+```
+
+Wykres utworzono za pomocą pakietu `ggplot2` [@ggplot].
+
+# Wykres interaktywny
+
+```{r}
+#| echo: false
+#| out-width: 100%
+
+plot_ly(
+  penguins,
+  x = ~flipper_length_mm,
+  y = ~body_mass_g,
+  color = ~species,
+  type = "scatter",
+  mode = "markers"
+) %>%
+  layout(
+    title = "Masa ciała a długość płetwy",
+    xaxis = list(title = "Długość płetwy (mm)"),
+    yaxis = list(title = "Masa ciała (g)"),
+    autosize = TRUE,
+    margin = list(l = 60, r = 30, b = 60, t = 70),
+    legend = list(orientation = "h", y = -0.2)
+  )
+```
+
+# Trzy gatunki pingwinów
+
+::: columns
+
+::: column
+
+![Pingwin na Antarktydzie](fig/pingwin.jpg){width=70%}
+
+:::
+
+::: column
+
+**Pingwin Adeli (Adelie)**
+
+- Niewielki gatunek pingwina.
+- Charakterystyczna biała obwódka wokół oka.
+
+**Pingwin maskowy (Chinstrap)**
+
+- Rozpoznawalny po czarnej linii pod brodą.
+- Zamieszkuje obszary Antarktyki.
+
+**Pingwin białobrewy (Gentoo)**
+
+- Charakterystyczny pomarańczowy dziób.
+- Jeden z większych gatunków pingwinów.
+
+:::
+:::
+
+# Wnioski
+
+::: columns
+
+::: column
+
+::: {.callout-note title="Informacja"}
+Zbiór danych zawiera informacje o trzech gatunkach pingwinów.
+:::
+
+::: {.callout-tip title="Wskazówka"}
+Warto porównywać masę ciała i długość płetwy.
+:::
+
+:::
+
+::: column
+
+::: {.callout-warning title="Uwaga"}
+Niektóre pomiary zawierają brakujące wartości (NA). Przy obliczaniu średnich należy je uwzględnić.
+:::
+
+:::
+:::
+
+# Literatura
