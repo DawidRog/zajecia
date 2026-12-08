@@ -14,6 +14,7 @@ format:
     width: 1280
     height: 720
     smaller: true
+    embed-resources: true
 ---
 
 ```{r}
@@ -305,7 +306,7 @@ dane %>%
 
 ::: column
 
-![Flaga Stanów Zjednoczonych](fig/usa.jpg){width=90%}
+![Flaga Stanów Zjednoczonych](cwiczenia/zajecia/docs/figure/usa.jpg){width=90%}
 
 :::
 
